@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commit Replay • Your GitHub year in code</title>
+  <meta name="description" content="Play your GitHub year as a five-track visual mixtape. Find your longest streak, biggest day and coding style, then save your poster.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/archivoblack.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 2.5L21 10Q24 12 21 14L8 21.5Q5 23 5 20Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="save-icon" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+    <symbol id="rewind" viewBox="0 0 44 32"><path fill="currentColor" stroke="none" d="M1 14 19 1q3-2 3 2v10L40 1q3-2 3 2v26q0 4-3 2L22 19v10q0 4-3 2L1 18q-2-2 0-4"/></symbol>
+  </svg>
+  <div class="shell" id="home">
+    <header>
+      <div class="brand" translate="no"><svg aria-hidden="true"><use href="#rewind"/></svg>Commit Replay</div>
+      <nav aria-label="About">
+        <button class="text" id="about">How it works</button>
+        <a class="source" href="https://github.com/kolezka/commit-replay" target="_blank" rel="noreferrer" aria-label="View source on GitHub (new tab)">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 3v12c0-6 12 0 12-6"/></svg>
+          <span>GitHub</span><svg aria-hidden="true" class="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </nav>
+    </header>
+    <main class="cover">
+      <h1>Your year<br><span>in code.<svg aria-hidden="true" viewBox="0 0 330 27" preserveAspectRatio="none"><path fill="currentColor" stroke="none" d="M1 18Q101-6 305 4L281 6L329 10Q157 5 8 26L14 22Z"/></svg></span></h1>
+      <p class="lead">Turn your GitHub activity into a personal mixtape of streaks, big days, and more.</p>
+      <div class="tape" aria-hidden="true"><img src="/tape.svg" alt="" class="cassette"><span>GitHub <b class="labelYear"></b></span></div>
+      <form novalidate id="form">
+        <div class="fields">
+          <label>GitHub username<span class="field"><span aria-hidden="true">@</span><input id="login" name="login" required maxlength="40" placeholder="username" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="message"></span></label>
+          <label>Year<span class="field"><select id="year" name="year"></select><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></label>
+        </div>
+        <p id="message" role="alert"></p>
+        <div class="actions">
+          <button class="primary" type="submit" id="generate"><svg aria-hidden="true"><use href="#play"/></svg><span>Play my year</span></button>
+          <button class="text" type="button" id="demo">Try a demo <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+        <p class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>No sign-in. Just your public GitHub calendar.</p>
+        <noscript>Enable JavaScript to play your year.</noscript>
+      </form>
+    </main>
+    <footer aria-hidden="true"><span>Jan 01</span><svg id="wave" preserveAspectRatio="none" viewBox="0 0 1000 50"></svg><span id="lastDay">Dec 31</span></footer>
+  </div>
+  <dialog id="info" aria-labelledby="how">
+    <form method="dialog"><button class="circle" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <h2 id="how">How it works</h2>
+    <p>Pick a GitHub username and year. We read the daily counts on that profile’s public contribution calendar, up to today in UTC. No sign-in or token needed.</p>
+    <p>Contributions include more than commits. GitHub may also show anonymous counts from private work. We never request private details.</p>
+    <p>Use the arrows or swipe to change tracks. Press Space to pause. The mixtape is visual, with no audio. Save your poster on the last track.</p>
+    <a href="https://docs.github.com/en/account-and-profile/concepts/contributions-on-your-profile" rel="noreferrer" target="_blank">What GitHub counts ↗</a>
+  </dialog>
+  <main class="shell" id="player" hidden aria-label="Your replay">
+    <header>
+      <div class="brand" translate="no"><svg aria-hidden="true"><use href="#rewind"/></svg>Commit Replay</div>
+      <div class="controls">
+        <button id="skip" class="text">Skip to poster</button>
+        <button id="exit" class="circle" aria-label="Close replay"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+    </header>
+    <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <section id="stage" aria-live="polite" aria-atomic="true" tabindex="-1"></section>
+    <div class="transport">
+      <div class="identity"><strong id="account"></strong><span id="range"></span></div>
+      <div class="controls">
+        <button class="circle back" id="back" aria-label="Previous track"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="circle" id="toggle" aria-label="Pause"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+        <button class="circle" id="next" aria-label="Next track"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
