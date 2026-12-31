@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 850" width="1000" height="850" fill="#16151b">
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><circle r="1.7" cx="3" cy="3"/></pattern>
+    <pattern id="grip" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#801e16" stroke-width="3"/></pattern>
+    <pattern id="ridges" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0V8" stroke="#541417" stroke-width="5"/></pattern>
+    <pattern id="meter" width="13" height="35" patternUnits="userSpaceOnUse"><path d="M0 0V24" stroke="#fef6e3" stroke-width="3"/></pattern>
+    <path id="spark" d="M0-54Q4-4 42 0Q4 4 0 54Q-4 4-42 0Q-4-4 0-54"/>
+    <g id="screw">
+      <circle r="19" fill="#c7361e"/><circle r="15"/>
+      <circle r="10.5" fill="#dad4ba"/><path d="M-7 0H7M0-7V7" stroke="#17141b" stroke-width="5" transform="rotate(32)"/>
+    </g>
+    <g id="spoke"><path d="M-7-43V-33L-4-30H4L7-33V-43" fill="#f6eed5"/><path d="M-5-51H5" stroke="#16151b" stroke-width="4"/></g>
+    <g id="wheel">
+      <circle r="68" fill="#070b13"/><circle r="60" fill="#b2a68f"/><circle r="56" fill="#fff8e6"/>
+      <circle r="42"/><circle r="37" fill="#302e37"/><circle r="30"/>
+      <use xlink:href="#spoke"/><use xlink:href="#spoke" transform="rotate(60)"/><use xlink:href="#spoke" transform="rotate(120)"/>
+      <use xlink:href="#spoke" transform="rotate(180)"/><use xlink:href="#spoke" transform="rotate(240)"/><use xlink:href="#spoke" transform="rotate(300)"/>
+      <path d="M-63 7A63 63 0 0 0 56 29" fill="none" stroke="#fff8e6" stroke-width="2"/>
+    </g>
+    <g id="port"><circle r="20" fill="#ff8650"/><circle cy="-4" r="18" fill="#8b1e19"/><circle cy="-1" r="14"/></g>
+    <path id="ribbon" d="M286 628 C269 727 75 750 72 633 C69 511 290 549 336 718 C380 880 695 812 753 688 C812 559 641 601 702 709 C739 777 929 762 954 600 C967 514 929 479 853 408 M658 311 C622 93 402 19 386 97 C363 209 669 142 757 80 C938 -50 1001 179 818 250"/>
+  </defs>
+  <!-- A single ribbon threads through the shell. -->
+  <g fill="none" stroke-linecap="round">
+    <use xlink:href="#ribbon" stroke="#14131b" stroke-width="24"/>
+    <use xlink:href="#ribbon" stroke="#554741" stroke-width="3" transform="translate(0 6)"/>
+    <path d="M342 735Q373 816 493 806M795 58Q885 10 909 87M945 628Q929 677 896 701" stroke="#b79777" stroke-width="3"/>
+  </g>
+  <g fill="#fff6dd"><use xlink:href="#spark" transform="translate(152 200) rotate(12) scale(1.18)"/><use xlink:href="#spark" transform="translate(213 143) scale(.5)"/><use xlink:href="#spark" transform="translate(899 576) scale(.78)"/></g>
+  <g fill="#ffed71"><use xlink:href="#spark" transform="translate(260 117) rotate(-14) scale(.62)"/><use xlink:href="#spark" transform="translate(868 662) scale(.4)"/></g>
+  <g transform="rotate(-14 500 425)">
+    <rect x="99" y="188" width="840" height="530" rx="41" fill="url(#dots)"/>
+    <path d="M106 159H884Q902 159 912 176L927 209V669Q927 697 896 697H115Q92 697 79 670L69 636V198Q69 159 106 159" stroke="#16151b" stroke-width="9" fill="#801e16"/>
+    <path d="M93 652H912V693H120Q88 693 93 652" fill="url(#ridges)"/>
+    <path d="M912 192L925 214V665L912 646Z" fill="#fc5b2a"/>
+    <rect x="69" y="148" width="844" height="526" rx="36" stroke="#17141b" stroke-width="10" fill="#fc4a25"/>
+    <path d="M81 636V187Q81 160 110 160H877" stroke="#ff9e61" stroke-width="7" fill="none"/>
+    <path d="M904 189V638Q904 664 875 664H113" stroke="#b4211e" stroke-width="9" fill="none"/>
+    <rect x="90" y="204" width="802" height="372" rx="20" fill="url(#grip)"/>
+    <rect x="126" y="179" width="730" height="379" rx="33" fill="#bf261b" stroke="#73201c" stroke-width="4"/>
+    <rect x="133" y="185" width="716" height="364" rx="27" fill="#fff4d8" stroke="#16151b" stroke-width="6"/>
+    <path d="M138 302H845M138 317H845" stroke="#17141b" stroke-width="3"/>
+    <path d="M137 326H846V496H137Z" fill="#ff5a28"/>
+    <path d="M137 326H846V379H137Z" fill="#ffdf52"/>
+    <path d="M137 433H846V496H137Z" fill="#2545ed"/>
+    <path d="M137 326H846V496H137Z" fill="url(#dots)" opacity=".14"/>
+    <g font-family="Arial,sans-serif" font-weight="900">
+      <rect x="157" y="209" width="75" height="75" rx="7"/>
+      <text x="194" y="269" fill="#fff4d8" font-size="64" text-anchor="middle">A</text>
+      <path d="M738 224h81v9h-81zm0 15h81v5h-81z"/>
+      <text x="738" y="274" font-size="25" letter-spacing="1">C-90</text>
+      <text x="163" y="531" font-size="22" letter-spacing="2">STEREO</text>
+      <text x="641" y="531" font-size="22" letter-spacing="2">TYPE I • EQ</text>
+    </g>
+    <rect x="200" y="315" width="583" height="183" rx="91" fill="#fff4d8" stroke="#16151b" stroke-width="6"/>
+    <rect x="213" y="328" width="557" height="157" rx="78"/>
+    <rect x="388" y="351" width="207" height="109" rx="14" fill="#483f3f"/>
+    <path d="M397 360H586V451H397Z" fill="#d3a779"/>
+    <path d="M397 360H441Q454 406 441 451H397ZM586 360H544Q522 406 544 451H586Z"/>
+    <path d="M423 360Q435 406 423 451M566 360Q546 406 566 451" fill="none" stroke="#473934" stroke-width="6"/>
+    <path d="M397 360H586V421H397Z" fill="url(#meter)"/><path d="M491 360V395" stroke="#fff6dc" stroke-width="4"/>
+    <path opacity=".35" d="M483 360H505L462 451H440ZM515 360H524L481 451H472Z" fill="#fff4d8"/>
+    <use xlink:href="#wheel" transform="translate(297 405) rotate(18)"/>
+    <use xlink:href="#wheel" transform="translate(687 405) rotate(-5)"/>
+    <path d="M397 519H584M405 526H576" stroke="#14131b" stroke-width="3"/>
+    <path d="M98 585H880V648H98Z" fill="url(#dots)" opacity=".45"/>
+    <path d="M226 672L255 576Q257 566 268 566H715Q726 566 729 576L758 672Z" fill="#ed3a1c" stroke="#831c18" stroke-width="5"/>
+    <path d="M233 670L261 579Q262 573 272 573H711Q721 573 724 579" fill="none" stroke="#ff8652" stroke-width="5"/>
+    <use xlink:href="#port" transform="translate(311 635)"/><use xlink:href="#port" transform="translate(671 635)"/>
+    <use xlink:href="#port" transform="translate(394 627) scale(.75)"/><use xlink:href="#port" transform="translate(588 627) scale(.75)"/>
+    <use xlink:href="#screw" transform="translate(105 182)"/><use xlink:href="#screw" transform="translate(876 182)"/>
+    <use xlink:href="#screw" transform="translate(105 637)"/><use xlink:href="#screw" transform="translate(876 637)"/>
+    <use xlink:href="#screw" transform="translate(491 601)"/>
+    <path d="M480 641H502L491 656Z"/>
+    <!-- Sticker -->
+    <g transform="translate(858 535) rotate(29)">
+      <path d="M0-113 19-89 46-103 54-75 84-77 79-47 108-34 90-10 114 11 86 26 98 54 67 56 67 88 39 78 28 108 5 88 -16 113 -31 85 -60 100 -61 68 -93 70 -82 40 -111 30 -92 5 -114-14 -87-30 -99-59 -67-59 -68-90 -39-79 -27-108 -6-88Z" stroke="#15131b" stroke-width="6" fill="#ffec57" stroke-linejoin="round"/>
+      <circle r="65" fill="none" stroke="#16151b" stroke-width="7"/>
+      <path d="M-39-15H-15M-27-27V-3M15-15H39M27-27V-3M34 14Q0 54-34 14" fill="none" stroke="#16151b" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
