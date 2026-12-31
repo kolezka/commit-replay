@@ -59,9 +59,11 @@ export function drawPoster(canvas, tape, { login, year, demo, summary: s }) {
 }
 
 export function download(canvas, filename) {
+  const status = document.querySelector('#saveStatus');
+  status.textContent = '';
   canvas.toBlob(blob => {
     if (!blob) {
-      document.querySelector('#saveStatus').textContent = 'Could not save. Try again in another browser.';
+      if (status.isConnected) status.textContent = 'Could not save. Try again in another browser.';
       return;
     }
     const link = document.createElement('a');

@@ -66,6 +66,7 @@ for (const [name, html] of [
   ['malformed count', sample.replace('1,234', '1,23')],
   ['negative count', sample.replace('1,234', '-1')],
   ['mismatched total', sample.replace('1,235', '1,236')],
+  ['unrecognized total', sample.replace('1,235', '<span>1,236</span>')],
 ]) {
   test(`rejects ${name} instead of returning partial data`, async (t) => {
     fixture(t, html);

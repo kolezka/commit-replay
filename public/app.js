@@ -43,7 +43,7 @@ async function start(demo) {
   const selected = Number(year.value);
   const message = $('#message');
   if (!validLogin(name)) {
-    message.textContent = 'Enter a GitHub username using up to 39 letters, numbers or single hyphens between them.';
+    message.textContent = 'Enter a GitHub username using up to 39 letters, numbers or single hyphens.';
     login.setAttribute('aria-invalid', 'true');
     login.focus();
     return;
@@ -53,12 +53,15 @@ async function start(demo) {
   for (const field of form.elements) field.disabled = true;
   $('#generate span').textContent = 'Loading…';
   form.setAttribute('aria-busy', 'true');
+  $('#about').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
   let summary;
   try {
     if (demo) summary = recap(demoDays(selected));
     else {
       const params = new URLSearchParams({ login: name, year: selected });
-      const response = await fetch(`/api/recap?${params}`, { signal: AbortSignal.timeout(15000) });
+      const response = await fetch(`/api/recap?${params}`, { signal: controller.signal });
       if (!response.ok) {
         message.textContent = failures[response.status] || failures[502];
         return;
@@ -69,6 +72,8 @@ async function start(demo) {
     message.textContent = 'Couldn’t load your calendar. Check your connection or try the demo.';
     return;
   } finally {
+    clearTimeout(timeout);
+    $('#about').disabled = false;
     for (const field of form.elements) field.disabled = false;
     $('#generate span').textContent = 'Play my year';
     form.removeAttribute('aria-busy');
@@ -145,7 +150,7 @@ function show(i, play = false) {
       if (canvas.isConnected) $('#saveStatus').textContent = 'Poster unavailable. Reload the page to try again.';
     });
   }
-  setPlaying(play && !last);
+  setPlaying(play && !last && !document.hidden);
   if (document.activeElement === document.body) stage.focus({ preventScroll: true });
 }
 
@@ -196,11 +201,15 @@ document.addEventListener('keydown', event => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && replay) setPlaying(false); });
 reduced.addEventListener('change', () => { if (reduced.matches && replay) setPlaying(false); });
 let touch;
-stage.addEventListener('touchstart', event => { touch = event.touches[0]; }, { passive: true });
+stage.addEventListener('touchstart', event => {
+  touch = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+stage.addEventListener('touchcancel', () => { touch = null; });
 stage.addEventListener('touchend', event => {
-  if (!touch) return;
-  const end = event.changedTouches[0];
-  const dx = end.clientX - touch.clientX;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(end.clientY - touch.clientY) * 1.5) show(index - Math.sign(dx));
+  const start = touch;
   touch = null;
+  const end = event.changedTouches[0];
+  if (!start || event.touches.length || start.identifier !== end.identifier) return;
+  const dx = end.clientX - start.clientX;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.5) show(index - Math.sign(dx));
 });

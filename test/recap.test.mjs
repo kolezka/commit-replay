@@ -49,7 +49,12 @@ test('demo stops at today UTC even at the start of the year', () => {
 
 test('only individual GitHub handles pass', () => {
   for (const login of ['a','user-1','a'.repeat(39)]) assert.ok(validLogin(login));
-  for (const login of [null, '', 'a'.repeat(40), '@x', '..', 'a--b', 'a-', '-a', 'foo/bar', 'hello?']) {
+  for (const login of [null, '', 'a'.repeat(40), '@x', '..', 'a--b', '-a', 'foo/bar', 'hello?']) {
     assert.equal(validLogin(login), false);
   }
+});
+
+test('legacy profiles can have a trailing hyphen', () => {
+  assert.ok(validLogin('c-'));
+  assert.equal(validLogin('c--'), false);
 });

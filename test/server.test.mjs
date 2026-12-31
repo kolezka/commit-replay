@@ -59,3 +59,18 @@ test('failed requests can be retried and do not return upstream messages', async
   assert.doesNotMatch(await failed.text(), /internal details/);
   assert.equal((await get(route)).status, 200);
 });
+
+test('starting the server through a symlink still starts a listener', { timeout: 5000 }, async t => {
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm, symlink } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'replay-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const entry = join(dir, 'server.mjs');
+  await symlink(new URL('../server.mjs', import.meta.url), entry);
+  const child = spawn(process.execPath, [entry], { env: { PORT: '0' } });
+  t.after(() => child.kill());
+  const first = await Promise.race([once(child.stdout, 'data'), once(child, 'exit')]);
+  assert.match(String(first[0]), /Commit Replay: http:/);
+});

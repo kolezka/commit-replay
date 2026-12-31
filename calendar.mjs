@@ -40,7 +40,7 @@ function parseCalendar(html, start, end) {
 
   // GitHub can return a whole year even for a shorter requested range.
   const heading = html.match(/<h2\b[^>]*\sid="js-contribution-activity-description"[^>]*>([^<]*)<\/h2>/)?.[1];
-  if (heading && readCount(heading) !== total) throw calendarError();
+  if (!heading || readCount(heading) !== total) throw calendarError();
 
   const days = [];
   const last = Date.parse(end);

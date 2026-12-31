@@ -86,3 +86,76 @@ test('empty data and validation have a recovery path, demo stays labeled', async
   await page.keyboard.press('Escape');
   assert.equal(await input.inputValue(), 'empty');
 });
+
+test('two fingers do not skip tracks, one finger can swipe', async t => {
+  const page = await open(t);
+  await page.getByText('Try a demo').click();
+  await page.keyboard.press('ArrowRight');
+  const stage = page.locator('#stage');
+  await stage.evaluate(el => {
+    const a = new Touch({ identifier: 1, target: el, clientX: 240, clientY: 210 });
+    const b = new Touch({ identifier: 2, target: el, clientX: 100, clientY: 210 });
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [a] }));
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [a, b] }));
+    el.dispatchEvent(new TouchEvent('touchend', { touches: [a], changedTouches: [b] }));
+    el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [a] }));
+  });
+  assert.equal(await page.locator('body').getAttribute('data-track'), '1');
+  await stage.evaluate(el => {
+    const point = clientX => new Touch({ identifier: 1, target: el, clientX, clientY: 210 });
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [point(240)] }));
+    el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [point(100)] }));
+  });
+  assert.equal(await page.locator('body').getAttribute('data-track'), '2');
+});
+
+test('a lookup finishing in the background does not start playback', async t => {
+  const page = await open(t, 1440, 900, 'no-preference');
+  await page.route('**/api/recap?*', async route => {
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await route.continue();
+  });
+  await page.getByRole('textbox').fill('example');
+  await page.getByText('Play my year').click();
+  await page.locator('#stage').waitFor();
+  assert.equal(await page.locator('#toggle').getAttribute('aria-label'), 'Play');
+});
+
+test('the help dialog cannot cover a replay during loading', async t => {
+  const page = await open(t);
+  const pending = new Promise(resolve => page.route('**/api/recap?*', route => resolve(route)));
+  await page.getByRole('textbox').fill('example');
+  await page.getByText('Play my year').click();
+  const route = await pending;
+  const about = page.getByText('How it works', { exact: true }).filter({ visible: true });
+  const blocked = await about.isDisabled();
+  await route.continue();
+  await page.locator('#stage').waitFor();
+  assert.equal(blocked, true);
+  await page.keyboard.press('Escape');
+  assert.ok(await about.isEnabled());
+});
+
+test('loads a real result without AbortSignal.timeout support', async t => {
+  const page = await open(t);
+  await page.evaluate(() => { AbortSignal.timeout = undefined; });
+  await page.getByRole('textbox').fill('example');
+  await page.getByText('Play my year').click();
+  await page.locator('#stage:visible, #message:not(:empty)').waitFor();
+  assert.ok(await page.locator('#stage').isVisible());
+});
+
+test('a late PNG failure does not write into a different track', async t => {
+  const page = await open(t);
+  await page.getByText('Try a demo').click();
+  await page.getByText('Skip to poster').click();
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = cb => { window.complete = cb; }; });
+  await page.getByText('Save poster').click();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => window.complete(null));
+  assert.equal(await page.getByRole('status').innerText(), '');
+});

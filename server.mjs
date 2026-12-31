@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, realpath } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getCalendar } from './calendar.mjs';
@@ -63,8 +63,9 @@ export function createApp(load = getCalendar) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(await realpath(process.argv[1])).href) {
   const host = process.env.HOST || '127.0.0.1';
   const port = Number(process.env.PORT || 3000);
-  createApp().listen(port, host, () => console.log(`Commit Replay: http://${host}:${port}`));
+  const server = createApp();
+  server.listen(port, host, () => console.log(`Commit Replay: http://${host}:${server.address().port}`));
 }

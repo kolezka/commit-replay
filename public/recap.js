@@ -1,5 +1,6 @@
 export function validLogin(login) {
-  return typeof login === 'string' && /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(login);
+  // Some older GitHub profiles end in a hyphen.
+  return typeof login === 'string' && /^[a-z\d](?:[a-z\d]|-(?=[a-z\d]|$)){0,38}$/i.test(login);
 }
 
 // The calendar boundary guarantees contiguous, ascending UTC dates. Ties go to the first.
