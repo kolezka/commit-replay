@@ -6,7 +6,8 @@ import { getCalendar } from './calendar.mjs';
 import { recap, validLogin } from './public/recap.js';
 
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml',
+  '.woff2': 'font/woff2', '.txt': 'text/plain' };
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 const assets = new Map();
 for (const name of await readdir(root, { recursive: true })) {
@@ -47,6 +48,7 @@ export function createApp(load = getCalendar) {
       return res.writeHead(200, { 'Content-Type': asset.type }).end(asset.body);
     }
     res.setHeader('Content-Type', 'application/json');
+    res.setHeader('X-Robots-Tag', 'noindex');
     res.setHeader('Cache-Control', 'no-store');
     const login = searchParams.get('login');
     const year = Number(searchParams.get('year'));

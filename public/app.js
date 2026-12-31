@@ -3,6 +3,7 @@ import { vinyl, boombox, datePage } from './art.js';
 import { drawPoster, download, number, dateText, amount } from './poster.js';
 
 const $ = selector => document.querySelector(selector);
+const coverTitle = document.title;
 const year = $('#year');
 const login = $('#login');
 const form = $('#form');
@@ -180,7 +181,7 @@ function close() {
   delete document.body.dataset.track;
   player.hidden = true;
   $('#home').hidden = false;
-  document.title = 'Commit Replay • Your GitHub year in code';
+  document.title = coverTitle;
   returnTo.focus();
 }
 $('#back').onclick = () => show(index - 1);
