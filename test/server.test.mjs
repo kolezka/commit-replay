@@ -10,13 +10,56 @@ async function serve(t, load) {
   return (path, options) => fetch(`http://127.0.0.1:${app.address().port}${path}`, options);
 }
 const route = '/api/recap?login=octocat&year=2024';
+const root = 'https://replay.raqz.link/';
 
 test('serves the cover and assets, not the Node source', async t => {
   const get = await serve(t);
-  assert.match(await (await get('/')).text(), /<title>Commit Replay/);
+  assert.equal((await get('/')).status, 200);
   assert.equal((await get('/tape.svg')).headers.get('Content-Type'), 'image/svg+xml');
   assert.equal((await get('/server.mjs')).status, 404);
   assert.equal((await get(route, { method: 'POST' })).status, 405);
+});
+
+test('the cover identifies the site and preview before JavaScript runs', async t => {
+  const get = await serve(t);
+  const [head] = (await (await get('/')).text()).split('</head>');
+  assert.match(head, /<title>Commit Replay[^<]*GitHub Year in Review/);
+  for (const tag of [
+    `link rel="canonical" href="${root}"`,
+    'meta property="og:type" content="website"',
+    `meta property="og:url" content="${root}"`,
+    'meta property="og:title" content="Commit Replay',
+    `meta property="og:image" content="${root}share.png"`,
+    'meta name="twitter:card" content="summary_large_image"',
+    `meta name="twitter:image" content="${root}share.png"`,
+  ]) assert.ok(head.includes(`<${tag}`), `Missing ${tag}`);
+  const json = head.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+  assert.ok(json, 'Missing JSON-LD');
+  const site = JSON.parse(json[1]);
+  assert.deepEqual([site['@type'], site.name, site.url], ['WebSite', 'Commit Replay', root]);
+});
+
+test('the shared preview is a 1200 by 630 PNG', async t => {
+  const get = await serve(t);
+  const image = await get('/share.png');
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get('Content-Type'), 'image/png');
+  const png = Buffer.from(await image.arrayBuffer());
+  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
+
+test('crawlers discover only the cover and must not index recaps', async t => {
+  const get = await serve(t, async () => []);
+  const robots = await get('/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.ok((await robots.text()).split(/\r?\n/).includes(`Sitemap: ${root}sitemap.xml`));
+  const sitemap = await get('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('Content-Type'), /^application\/xml\b/);
+  const locations = (await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/gs);
+  assert.deepEqual(Array.from(locations, match => match[1].trim()), [root]);
+  assert.equal((await get(route)).headers.get('X-Robots-Tag'), 'noindex');
 });
 
 test('invalid inputs never request a calendar', async t => {

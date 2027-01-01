@@ -73,6 +73,7 @@ test('resume uses the time left, not a second full track', async t => {
 
 test('empty data and validation have a recovery path, demo stays labeled', async t => {
   const page = await open(t);
+  const coverTitle = await page.title();
   const input = page.getByRole('textbox');
   await input.fill('bad!');
   await input.press('Enter');
@@ -83,7 +84,9 @@ test('empty data and validation have a recovery path, demo stays labeled', async
   await page.getByText('Try a demo').click();
   await page.getByText('Skip to poster').click();
   assert.ok(await page.getByText(/Sample data/).isVisible());
+  assert.notEqual(await page.title(), coverTitle);
   await page.keyboard.press('Escape');
+  assert.equal(await page.title(), coverTitle);
   assert.equal(await input.inputValue(), 'empty');
 });
 

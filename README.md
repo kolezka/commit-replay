@@ -6,7 +6,7 @@ Turn a GitHub contribution calendar into a five-track animated year in review. P
 
 ## Play your year
 
-With [Node.js](https://nodejs.org/) 22 or newer, run this from the repository root:
+[Open Commit Replay](https://replay.raqz.link/) or run it locally with [Node.js](https://nodejs.org/) 22 or newer from the repository root:
 
 ```sh
 npm start
@@ -31,6 +31,8 @@ A small Node server requests the [public GitHub calendar](https://docs.github.co
 The calendar HTML is not a versioned API. GitHub may throttle requests or change its markup. Missing days, unrecognized counts and inconsistent totals return an error rather than a made-up result. A successful summary is reused for up to five minutes in server memory. The app writes no profiles to disk, sets no cookies and loads fonts locally. The poster is rendered in your browser.
 
 ## Development
+
+Hosting on another domain? Update the absolute URLs in `public/index.html`, `public/robots.txt` and `public/sitemap.xml`, and the expected origin in `test/server.test.mjs`. The link preview is a static cover, not a user's poster.
 
 ```sh
 npm test                         # offline calendar, statistics and HTTP tests
